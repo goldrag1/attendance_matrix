@@ -11,9 +11,11 @@
 
 Cùng lớp lỗi fail-open mà v2.0.22 đã vá cho `get_permitted_departments`.
 
-Chạy KHÔNG cần site (không đụng CSDL):
-    cd apps/attendance_matrix && ../../env/bin/python -m unittest \
-        attendance_matrix.tests.test_gac_quyen_cau_hinh -v
+Chạy cần Frappe đã init trên một site (mọi lệnh gọi CSDL đều mock, không ghi gì);
+`python -m unittest` trần báo `AttributeError: flags` ở 9 test:
+    cd sites && ../env/bin/python -c "import frappe,unittest; frappe.init(site='<site>'); \
+        frappe.connect(); unittest.main(module='attendance_matrix.tests.test_gac_quyen_cau_hinh', \
+        argv=['t','-v'], exit=False)"
 """
 
 import json
