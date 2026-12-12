@@ -1,3 +1,9 @@
+## v2.1.0
+- **Màn mới «Phân quyền chấm công»** (`/app/phan-quyen-cham-cong`, nút «Phân quyền» trên bảng chấm công; chỉ System Manager / HR Manager mở được). Cây phòng ban kèm sĩ số và người chấm của từng phòng/tổ (đậm = cấp trực tiếp, nhạt = theo nhánh trên); cấp/gỡ người chấm, đổi «Cả nhánh / Chỉ phòng này»; xem một người chấm được bao nhiêu người, ở phòng nào; danh sách người thấy cả công ty vì vai HR User / HR Manager kèm nút «Chỉ cho chấm theo phòng» (đổi sang hồ sơ quyền không có vai đó); kéo-thả hoặc chọn để chuyển một tổ sang nhánh khác, có bảng ảnh hưởng trước khi lưu. Mọi thay đổi ghi vào lịch sử của người dùng / phòng ban.
+- **Quyền phòng ban đọc theo nhánh**: cấp một phòng là gồm mọi tổ con (cả tổ tạo sau này), trừ dòng tick «Ẩn cấp dưới» — đúng như Frappe đọc quyền ở các màn khác. Trước đây chỉ khớp đúng tên phòng: người chấm cả Nhà máy tuyển phải được cấp 8 dòng. Bản vá `an_cap_duoi_quyen_cu` đặt «Ẩn cấp dưới» cho các dòng cũ trỏ vào phòng có tổ con, nên **không ai thấy rộng hơn trước** (đo trên gương: phạm vi của 18/18 người không đổi).
+- Quyền cấp từ màn mới chỉ áp cho Chấm công (`applicable_for = Attendance`), không thu hẹp các màn khác có ô Phòng ban của người đó.
+- Một luật duy nhất `utils/pham_vi.py`, dùng chung cho bảng công desk, app điện thoại (facility_management) và màn phân quyền.
+
 ## v2.0.27
 - **Tiêu đề cột ngày theo tiếng Việt**: «1 / CN», «2 / T2»… thay cho «Sun/Mon» (người dùng tiếng Anh vẫn thấy Sun/Mon). Luôn đúng hai dòng ngày / thứ: trước đây cột nào chữ ngắn («6 Fri») thì nằm một dòng, cột khác hai dòng.
 - **Chú thích mã chấm công tách ra hàng riêng dưới tiêu đề**, tự xuống dòng khi màn hẹp. Trước đây nó chen vào cùng hàng với các nút: ở khổ 1366px mỗi nhãn bị bẻ đôi («Làm / ca 1»), nút «Thiết lập lại», «Xuất Excel» cũng gãy dòng; các mục dính sát nhau vì lớp `gap-*` là của Bootstrap 5, Frappe v15 dùng Bootstrap 4. Ở khổ nhỏ hơn 1200px chú thích bị ẩn hẳn, nay luôn hiện.

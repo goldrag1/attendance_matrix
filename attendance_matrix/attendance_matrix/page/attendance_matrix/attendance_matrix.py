@@ -4,34 +4,16 @@ import json
 from frappe.utils import getdate, nowdate, add_days, get_first_day, get_last_day, date_diff
 
 from attendance_matrix.attendance_matrix.utils import quyen
+from attendance_matrix.attendance_matrix.utils import pham_vi as luat_pham_vi
 
 def get_permitted_departments():
+    """Phạm vi chấm công của người đang đăng nhập (đồng bộ với app điện thoại):
+      None        -> toàn công ty (vai trong quyen.VAI_TOAN_CONG_TY)
+      [danh sách] -> các phòng được cấp, GỒM tổ con trừ dòng tick «Ẩn cấp dưới» (từ 12/12/2026)
+      []          -> KHÔNG có quyền (fail-closed; caller: lưới rỗng / chặn từng dòng)
+    Luật nằm ở utils/pham_vi.py — màn «Phân quyền chấm công» tính bằng chính hàm đó.
     """
-    Tri-state quyền chấm công (đồng bộ với mobile facility_management/api/dept.py):
-      None      -> toàn công ty (System Manager / HR Manager / HR User)
-      [danh sách] -> theo phòng (có User Permission Department)
-      []        -> KHÔNG có quyền (fail-closed)
-    """
-    # Full access via Role: System Manager, HR Manager, HR User (khai ở utils/quyen.py —
-    # cổng gác và câu từ chối phải đọc CÙNG một danh sách, không chép sang đây).
-    user_roles = frappe.get_roles(frappe.session.user)
-    if any(role in user_roles for role in quyen.VAI_TOAN_CONG_TY):
-        return None  # Full access
-
-    # Departments từ User Permission (trưởng phòng/tổ được cấp UP phòng).
-    permitted = frappe.db.get_all(
-        "User Permission",
-        filters={
-            "user": frappe.session.user,
-            "allow": "Department"
-        },
-        pluck="for_value"
-    )
-
-    # FAIL-CLOSED: không HR + không UP -> [] = KHÔNG có quyền.
-    # (Trước đây trả None = fail-open, cho phép MỌI nhân viên xem & chấm công toàn bộ.)
-    # Caller xử lý []: get_matrix_data -> lưới rỗng; save_matrix_bulk -> chặn từng dòng.
-    return permitted
+    return luat_pham_vi.pham_vi(frappe.session.user)
 
 def _tai_cham_cong(ten):
     """Tải bản ghi chấm công, ném câu NÓI ĐƯỢC VIỆC nếu nó vừa biến mất.
@@ -1403,7 +1385,7 @@ def set_employee_shift(employee, shift_name=None):
                 hien_trang=f"Nhân viên {employee} thuộc phòng {phong_nhan_vien or 'chưa khai'}, "
                            f"ngoài phạm vi chấm công của anh/chị ({pham_vi}) — ca mặc định giữ nguyên.",
                 phai_lam="nhờ nhân sự đổi ca mặc định cho nhân viên này, hoặc xin cấp quyền phòng "
-                         f"\"{phong_nhan_vien or ''}\" (User Permission - Department) cho tài khoản này.",
+                         f"\"{phong_nhan_vien or ''}\" cho tài khoản này (màn «Phân quyền chấm công»).",
                 ai_lam_duoc=quyen.VAI_TOAN_CONG_TY,
             )
 

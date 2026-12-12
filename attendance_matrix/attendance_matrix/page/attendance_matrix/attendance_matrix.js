@@ -72,6 +72,8 @@ class AttendanceMatrixWrapper {
         const App = {
             data() {
                 return {
+                    // Cùng bộ vai với cổng của màn Phân quyền chấm công (phan_quyen.VAI_MO_MAN).
+                    coQuyenPhanQuyen: frappe.user.has_role(['System Manager', 'HR Manager']),
                     isMounted: false,
                     store: store.state,
                     showSettings: false,
@@ -131,6 +133,7 @@ class AttendanceMatrixWrapper {
                 this.checkUpdates(false); // Silent check on load
             },
             methods: {
+                moPhanQuyen() { frappe.set_route('phan-quyen-cham-cong'); },
                 checkUpdates(isInteractive) {
                     if (this.isChecking) return;
                     this.isChecking = true;
@@ -502,6 +505,10 @@ class AttendanceMatrixWrapper {
                                 </button>
                                 <button class="btn btn-sm btn-light border shadow-sm" @click="toggleFullscreen" :title="__('Fullscreen')">
                                     <i class="fa fa-expand text-muted"></i>
+                                </button>
+                                <button v-if="coQuyenPhanQuyen" class="btn btn-sm btn-light border shadow-sm" @click="moPhanQuyen"
+                                    title="Ai được chấm công phòng/tổ nào" aria-label="Phân quyền chấm công">
+                                    <i class="fa fa-sitemap text-muted"></i> <span class="d-none d-xl-inline ms-1">Phân quyền</span>
                                 </button>
                                 <button class="btn btn-sm btn-light border shadow-sm" @click="showSettings=true" title="Config Shifts and Codes">
                                     <i class="fa fa-cog text-muted"></i> <span class="d-none d-xl-inline ms-1">{{ __('Configuration') }}</span>
